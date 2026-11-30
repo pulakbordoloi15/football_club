@@ -1,0 +1,11 @@
+target/
+project/target/
+project/project/
+.idea/
+.bsp/
+.git/
+.gitignore
+logs/
+docker-compose.yml
+Dockerfile
+README.md

@@ -1,0 +1,50 @@
+# docker-compose.yml
+#
+# Run the whole stack (MySQL + Play app) with one command:
+#   docker-compose up
+#
+# First build the app image:
+#   sbt docker:publishLocal
+#
+# Then up the stack. MySQL is seeded automatically and the app
+# connects to it via the internal Docker network.
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: football_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_DATABASE: football_club
+      MYSQL_USER: tdp_user
+      MYSQL_PASSWORD: tdp_passwd
+    ports:
+      - "3307:3306"            # host 3307 → container 3306 (avoids clash with local MySQL on 3306)
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # Give the app a signal to wait for before it tries to connect
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "tdp_user", "-ptdp_passwd"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: football-club:latest   # produced by `sbt docker:publishLocal`
+    container_name: football_app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql              # MySQL service name — Docker DNS resolves it
+      DB_PORT: 3306
+      DB_NAME: football_club
+      DB_USER: tdp_user
+      DB_PASSWORD: tdp_passwd
+      LOG_DIR: /tmp               # writable path for logback FILE appender
+    ports:
+      - "9000:9000"
+
+volumes:
+  mysql_data:

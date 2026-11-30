@@ -10,7 +10,7 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class ClubController @Inject()(cc: ControllerComponents, clubRepo: ClubRepository, playerRepo: PlayerRepository)(implicit ec: ExecutionContext) extends AbstractController(cc) {
+class ClubController @Inject()(cc: ControllerComponents, clubRepo: ClubRepository, playerRepo: PlayerRepository,authAction: AuthAction)(implicit ec: ExecutionContext) extends AbstractController(cc) {
 
 
   //  def getAll(): Action[AnyContent] = Action {
@@ -41,7 +41,7 @@ class ClubController @Inject()(cc: ControllerComponents, clubRepo: ClubRepositor
   //  What .flatMap() does
   //.flatMap() is the same as .map() but it flattens nested Futures:
 
-  def create: Action[JsValue] = Action.async(parse.json) { request =>
+  def create: Action[JsValue] = authAction.async(parse.json) { request =>
     request.body.validate[Club] match {
       case JsError(errors) => Future.successful(BadRequest(JsError.toJson(errors)))
       case JsSuccess(club, _) =>
@@ -62,7 +62,7 @@ class ClubController @Inject()(cc: ControllerComponents, clubRepo: ClubRepositor
     }
   }
 
-  def update(id: Long): Action[JsValue] = Action.async(parse.json) { request =>
+  def update(id: Long): Action[JsValue] = authAction.async(parse.json) { request =>
     request.body.validate[Club] match {
       case JsError(errors) => Future.successful(BadRequest(JsError.toJson(errors)))
       case JsSuccess(club, _) =>
@@ -87,7 +87,7 @@ class ClubController @Inject()(cc: ControllerComponents, clubRepo: ClubRepositor
     }
   }
 
-  def delete(id: Long): Action[AnyContent] = Action.async {
+  def delete(id: Long): Action[AnyContent] = authAction.async {
     clubRepo.delete(id).map {
       case true => NoContent
       case false => NotFound(Json.obj("error" -> s"Club $id not found"))

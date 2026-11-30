@@ -13,7 +13,9 @@ libraryDependencies ++= Seq(
   evolutions,
   "mysql"                     %  "mysql-connector-java"      % "8.0.33",
   "io.getquill"              %% "quill-jdbc"                % "4.8.0",
-  "org.scalatestplus.play"   %% "scalatestplus-play"        % "7.0.2" % Test
+  "org.scalatestplus.play"   %% "scalatestplus-play"        % "7.0.2" % Test,
+  "com.github.jwt-scala"  %% "jwt-play-json"      % "9.4.6",
+  "org.mindrot"           %  "jbcrypt"            % "0.4"
 )
 
 // ─── Docker packaging ───────────────────────────────────────────────

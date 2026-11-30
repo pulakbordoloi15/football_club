@@ -33,3 +33,6 @@ GET     /api/matches/:id/live-ws   controllers.MatchController.liveWs(id:Long)
 GET      /api/matches/:id          controllers.MatchController.getById(id:Long)
 GET  /api/matches/clubs/:clubId   controllers.MatchController.getByClubId(clubId:Long)
 DELETE   /api/matches/:id          controllers.MatchController.delete(id:Long)
+
+POST   /api/auth/register   controllers.AuthController.register()
+POST   /api/auth/login      controllers.AuthController.login()

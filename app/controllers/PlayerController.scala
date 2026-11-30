@@ -12,7 +12,7 @@ import scala.collection.mutable
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class PlayerController @Inject()(cc: ControllerComponents, playerRepo: PlayerRepository, clubRepo: ClubRepository)(implicit ec: ExecutionContext) extends AbstractController(cc) {
+class PlayerController @Inject()(cc: ControllerComponents, playerRepo: PlayerRepository, clubRepo: ClubRepository,authAction: AuthAction)(implicit ec: ExecutionContext) extends AbstractController(cc) {
 
   private lazy val logger: Logger = Logger(this.getClass)
 
@@ -37,7 +37,7 @@ class PlayerController @Inject()(cc: ControllerComponents, playerRepo: PlayerRep
     playerRepo.findByClubId(clubId).map(clubs => Ok(Json.toJson(clubs)))
   }
 
-  def create(): Action[JsValue] = Action.async(parse.json) { request =>
+  def create(): Action[JsValue] = authAction.async(parse.json) { request =>
     request.body.validate[Player] match {
       case JsError(errors) => Future.successful(BadRequest(JsError.toJson(errors)))
       case JsSuccess(player, _) =>
@@ -62,7 +62,7 @@ class PlayerController @Inject()(cc: ControllerComponents, playerRepo: PlayerRep
     }
   }
 
-  def update(id: Long): Action[JsValue] = Action.async(parse.json) { request =>
+  def update(id: Long): Action[JsValue] = authAction.async(parse.json) { request =>
     request.body.validate[Player] match {
       case JsError(errors) => Future.successful(BadRequest(JsError.toJson(errors)))
       case JsSuccess(player, _) =>
@@ -87,7 +87,7 @@ class PlayerController @Inject()(cc: ControllerComponents, playerRepo: PlayerRep
     }
   }
 
-  def delete(id: Long): Action[AnyContent] = Action.async {
+  def delete(id: Long): Action[AnyContent] = authAction.async {
     playerRepo.delete(id).map {
       case true => NoContent
       case false => NotFound(Json.obj("error" -> s"Player $id not found"))

@@ -16,7 +16,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 
 @Singleton
-class MatchController @Inject()(cc: ControllerComponents, matchRepo: MatchRepository, clubRepo: ClubRepository,notificationService: NotificationService,counterService: CounterService,matchSimulatorService: MatchSimulatorService)(implicit ec: ExecutionContext) extends AbstractController(cc) {
+class MatchController @Inject()(cc: ControllerComponents, matchRepo: MatchRepository, clubRepo: ClubRepository,notificationService: NotificationService,counterService: CounterService,matchSimulatorService: MatchSimulatorService,authAction: AuthAction)(implicit ec: ExecutionContext) extends AbstractController(cc) {
 
   //  - getAll() — simple, no validation
   //    - getById(id)
@@ -44,7 +44,7 @@ class MatchController @Inject()(cc: ControllerComponents, matchRepo: MatchReposi
     matchRepo.findByClubId(clubId).map(m => Ok(Json.toJson(m)))
   }
 
-  def create(): Action[JsValue] = Action.async(parse.json) { request =>
+  def create(): Action[JsValue] = authAction.async(parse.json) { request =>
     //Action[T] describes the body INPUT, not the return value
     //The return is always Result (or Future[Result])
     //You extract the JSON from the request using request.body.asJson and validate it using .validate[T]
@@ -75,7 +75,7 @@ class MatchController @Inject()(cc: ControllerComponents, matchRepo: MatchReposi
   }
   //Sometime it is used to show errors as json.obj sometimes json.toJson
 
-  def update(id: Long): Action[JsValue] = Action.async(parse.json) { request =>
+  def update(id: Long): Action[JsValue] = authAction.async(parse.json) { request =>
     request.body.validate[Match] match {
       case JsError(errors) =>
         Future.successful(BadRequest(JsError.toJson(errors)))
@@ -101,7 +101,7 @@ class MatchController @Inject()(cc: ControllerComponents, matchRepo: MatchReposi
   }
 
 
-  def delete(id: Long): Action[AnyContent] = Action.async {
+  def delete(id: Long): Action[AnyContent] = authAction.async {
     matchRepo.delete(id).map {
       case true => NoContent
       case false => NotFound(Json.obj("errors" -> s"The match with id $id is not present "))
@@ -114,7 +114,7 @@ class MatchController @Inject()(cc: ControllerComponents, matchRepo: MatchReposi
     }
   }
 
-  def startMatch(matchId:Long):Action[AnyContent]=Action {
+  def startMatch(matchId:Long):Action[AnyContent]=authAction {
    matchSimulatorService.startMatch(matchId)
     Accepted(Json.obj("message"->s"Match $matchId started "))
   }
