@@ -11,6 +11,7 @@ libraryDependencies ++= Seq(
   guice,
   jdbc,
   evolutions,
+  ws,
   "mysql"                     %  "mysql-connector-java"      % "8.0.33",
   "io.getquill"              %% "quill-jdbc"                % "4.8.0",
   "org.scalatestplus.play"   %% "scalatestplus-play"        % "7.0.2" % Test,
